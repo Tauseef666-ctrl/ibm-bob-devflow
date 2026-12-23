@@ -1,11 +1,17 @@
 # DevFlow AI
 
-> **IBM Bob 2.0 Hackathon** — Developer Release-Readiness & Maintenance Workflow Assistant
+**IBM Bob 2.0 Hackathon** — Developer Release-Readiness & Maintenance Workflow Assistant
 
 One click instead of a seven-step manual checklist: five analysis modules run in
 sequence, their findings are aggregated and severity-ranked, and the result is a
 prioritised action plan and a Release Readiness Report — with real measured
 timings, not estimates.
+
+[![Live demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://ibm-bob-devflow-tauseef666-ctrls-projects.vercel.app)
+[![Quickstart](https://img.shields.io/badge/Quickstart-README-2563eb?style=for-the-badge)](#quickstart)
+[![Report bug](https://img.shields.io/badge/Report_Bug-GitHub-24292f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Tauseef666-ctrl/ibm-bob-devflow/issues/new)
+
+![DevFlow AI Release Readiness Dashboard](docs/dashboard.png)
 
 ## Live deployment
 
@@ -21,6 +27,17 @@ Auto-remediation is the exception: it writes real files, and a serverless bundle
 is read-only, so the UI says so plainly instead of failing. Run the backend
 locally (`npm start`) for that. See
 [docs/deployment.md](docs/deployment.md).
+
+## Who this is for
+
+- Maintainers and release owners of small Node.js projects who want their
+  pre-release checks run in one place and turned into a prioritised action list.
+- Reviewers and contributors who want a severity-ranked view across code, tests,
+  documentation, configuration, and build/release readiness.
+- Hackathon judges and developers evaluating an IBM Bob 2.0 reference workflow —
+  the analyser is currently allowlisted to the bundled `sample-project/` target,
+  so this repository is a working single-project implementation, not a hosted
+  multi-repo service.
 
 ## The Problem
 
@@ -48,14 +65,14 @@ All findings are aggregated, deduplicated, severity-ranked, and presented in a u
 
 ## Technology Stack
 
-| Layer | Technology |
-|---|---|
-| Backend | Node.js, Express 4, `child_process` for allowlisted npm commands |
-| Frontend | React 18, Vite 5, React Router v6, plain CSS custom properties |
-| State | In-memory store on the backend, per-page state on the frontend |
-| Testing | Node's built-in `node:test` runner |
-| Analysis target | `sample-project/` — synthetic Node.js/Express app |
-| Tooling | IBM Bob 2.0 (plan mode, agent mode, parallel subagents) |
+| Layer           | Technology                                                       |
+| --------------- | ---------------------------------------------------------------- |
+| Backend         | Node.js, Express 4, `child_process` for allowlisted npm commands |
+| Frontend        | React 18, Vite 5, React Router v6, plain CSS custom properties   |
+| State           | In-memory store on the backend, per-page state on the frontend   |
+| Testing         | Node's built-in `node:test` runner                               |
+| Analysis target | `sample-project/` — synthetic Node.js/Express app                |
+| Tooling         | IBM Bob 2.0 (plan mode, agent mode, parallel subagents)          |
 
 No database, no CSS framework, no state-management library — each omission is a
 deliberate choice explained in [`docs/architecture.md`](docs/architecture.md#technology-choices-and-rationale).
@@ -120,9 +137,10 @@ Full detail: [`docs/architecture.md`](docs/architecture.md) for the system desig
 (including an [architecture diagram](docs/architecture-diagram.png)) and
 [`docs/WORKFLOW.md`](docs/WORKFLOW.md) for the analysis pipeline.
 
-## Setup
+## Quickstart
 
 ### Prerequisites
+
 - Node.js 18 or later
 - npm 9 or later
 
@@ -145,10 +163,25 @@ npm start
 ```
 
 This starts:
+
 - Backend API server on `http://localhost:3001`
 - Frontend dev server on `http://localhost:5173`
 
 Open `http://localhost:5173` in your browser.
+
+### Environment variables (optional)
+
+Local development and the combined Vercel deployment work with no configuration.
+The templates in [`.env.example`](.env.example) and
+[`frontend/.env.example`](frontend/.env.example) document the optional overrides;
+set them in your shell or hosting dashboard (the npm scripts do not load `.env`
+files automatically).
+
+| Variable       | Where    | Purpose                                                                                                                  |
+| -------------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `PORT`         | backend  | API port, default `3001`                                                                                                 |
+| `FRONTEND_URL` | backend  | Comma-separated allowed origins for CORS when the frontend is on a separate origin                                       |
+| `VITE_API_URL` | frontend | Absolute API origin when the frontend is deployed separately; leave unset for same-origin `/api`. Inlined at build time. |
 
 ## Development
 
@@ -169,11 +202,11 @@ npm test                          # backend unit tests - 9 tests
 npm run test:sample               # sample project - see the note below
 ```
 
-| Suite | Command | Expected result |
-|---|---|---|
-| Backend engine unit tests | `npm test` | 9 passed, 0 failed |
-| Frontend production build | `npm run build` | Succeeds |
-| Sample project tests | `npm run test:sample` | 4 passed, **1 failed — intentional** |
+| Suite                     | Command               | Expected result                      |
+| ------------------------- | --------------------- | ------------------------------------ |
+| Backend engine unit tests | `npm test`            | 9 passed, 0 failed                   |
+| Frontend production build | `npm run build`       | Succeeds                             |
+| Sample project tests      | `npm run test:sample` | 4 passed, **1 failed — intentional** |
 
 The sample project has one deliberately failing assertion. It is a seeded demo
 defect that the Test Health and Build/Release modules are meant to detect, so
@@ -184,6 +217,7 @@ it must not be "fixed". See [`sample-project/tests/items.test.js`](sample-projec
 See [`docs/DEMO.md`](docs/DEMO.md) for the full step-by-step demo scenario.
 
 **Quick demo flow:**
+
 1. Open the dashboard — select the "Items API" sample project
 2. Review the Before/After panel showing manual vs automated workflow
 3. Click "Start Analysis"
@@ -198,11 +232,11 @@ See [`docs/DEMO.md`](docs/DEMO.md) for the full step-by-step demo scenario.
 
 DevFlow AI was built using IBM Bob 2.0 as the core development workflow component:
 
-| Bob Capability | How It Was Used |
-|---|---|
-| **Plan mode** | Full architecture and 9-sub-task implementation plan produced in [`docs/devflow-plan.md`](docs/devflow-plan.md) before any code was written |
-| **Agent mode** | All implementation sub-tasks executed in Agent mode |
-| **Parallel subagents** | Frontend review, backend review, and documentation review run as independent parallel subagents in Sub-Tasks 8 and 9 |
+| Bob Capability             | How It Was Used                                                                                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Plan mode**              | Full architecture and 9-sub-task implementation plan produced in [`docs/devflow-plan.md`](docs/devflow-plan.md) before any code was written           |
+| **Agent mode**             | All implementation sub-tasks executed in Agent mode                                                                                                   |
+| **Parallel subagents**     | Frontend review, backend review, and documentation review run as independent parallel subagents in Sub-Tasks 8 and 9                                  |
 | **Document understanding** | DevFlow's own Documentation module reads and analyses Markdown files from the sample project — the same Bob capability used for project understanding |
 
 Bob session consumption summaries are in [`bob_sessions/`](bob_sessions/),
@@ -213,12 +247,14 @@ indexed per member in [`bob_sessions/README.md`](bob_sessions/README.md).
 DevFlow records the actual wall-clock duration of each workflow step using `Date.now()` timestamps in the orchestrator. These durations are exposed in the Release Readiness Report's Workflow Timeline.
 
 **What we measure:**
+
 - Time to complete each analysis module (actual ms)
 - Total analysis workflow duration (actual ms)
 - Number of findings on run 1 vs run 2 (actual counts)
 - Number of auto-remediations applied (actual count)
 
 **What we do not claim:**
+
 - Invented or extrapolated time-savings benchmarks
 - Percentage improvements not derived from actual measurements
 - AI capabilities beyond static analysis and structured workflow coordination
@@ -229,13 +265,13 @@ project, and the commands and outputs are recorded in
 
 ## Analysis Categories
 
-| Category | What It Checks |
-|---|---|
-| Code Health | TODO/FIXME markers, async functions without try/catch, console.log in production, very long functions |
-| Test Health | Test file coverage, runs npm test, reports pass/fail counts |
-| Documentation | README completeness, missing env var docs, missing sections |
-| Configuration | package.json fields, .gitignore, .env.example, engines field |
-| Build/Release Readiness | npm install, npm test exit code, semver validity |
+| Category                | What It Checks                                                                                        |
+| ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| Code Health             | TODO/FIXME markers, async functions without try/catch, console.log in production, very long functions |
+| Test Health             | Test file coverage, runs npm test, reports pass/fail counts                                           |
+| Documentation           | README completeness, missing env var docs, missing sections                                           |
+| Configuration           | package.json fields, .gitignore, .env.example, engines field                                          |
+| Build/Release Readiness | npm install, npm test exit code, semver validity                                                      |
 
 ## The Sample Project
 
@@ -264,7 +300,7 @@ the note in [`docs/README.md`](docs/README.md).
 - Configuration module skips `.env` files entirely
 - No secrets, API keys, or personal information are used anywhere in this project
 
-> **On the security model:** the guarantee here is an *allowlist of fixed commands*, not *absence of a shell*. Every command string is assembled in source from literals only, and the working directory is allowlist-validated, so there is no injection path today. If this project ever gains a feature that builds a command from user input, the command construction must be revisited first. See [Limitations](#limitations).
+> **On the security model:** the guarantee here is an _allowlist of fixed commands_, not _absence of a shell_. Every command string is assembled in source from literals only, and the working directory is allowlist-validated, so there is no injection path today. If this project ever gains a feature that builds a command from user input, the command construction must be revisited first. See [Limitations](#limitations).
 
 ## Limitations
 
@@ -324,11 +360,11 @@ questions.
 
 **The7th Neo**
 
-| Member | Role | Focus |
-|---|---|---|
-| Tauseef | Team Lead | Architecture, analysis engine, IBM Bob workflow, integration, final review |
-| Hifza Irfan | Frontend / UI | React SPA, pages, components, styling |
-| Hamza Masood | Sample Project / QA / Docs | Analysis target, validation, documentation |
+| Member       | Role                       | Focus                                                                      |
+| ------------ | -------------------------- | -------------------------------------------------------------------------- |
+| Tauseef      | Team Lead                  | Architecture, analysis engine, IBM Bob workflow, integration, final review |
+| Hifza Irfan  | Frontend / UI              | React SPA, pages, components, styling                                      |
+| Hamza Masood | Sample Project / QA / Docs | Analysis target, validation, documentation                                 |
 
 ## Hackathon
 
@@ -339,19 +375,26 @@ records in [`bob_sessions/`](bob_sessions/).
 
 ## Documentation
 
-| Document | Contents |
-|---|---|
-| [`docs/architecture.md`](docs/architecture.md) | System design, control flow, data model, technology rationale |
-| [`docs/WORKFLOW.md`](docs/WORKFLOW.md) | The analysis pipeline and what each module checks |
-| [`docs/DEMO.md`](docs/DEMO.md) | Step-by-step demo script with talking points |
-| [`docs/devflow-plan.md`](docs/devflow-plan.md) | Bob plan-mode plan, sub-task status, and validation evidence |
-| [`docs/qa.md`](docs/qa.md) | QA findings, verification sign-off, and before/after measurements |
-| [`docs/sample-project-issues.md`](docs/sample-project-issues.md) | The 21 seeded issues in the analysis target, mapped to DevFlow's findings |
-| [`bob_sessions/README.md`](bob_sessions/README.md) | Bob session screenshots, indexed per member |
-| [`bob_sessions/evidence-inventory.md`](bob_sessions/evidence-inventory.md) | Every Bob session performed, cross-referenced to sub-tasks and commits |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branching, commit and PR conventions |
-| [`CHANGELOG.md`](CHANGELOG.md) | Release history |
-| [`AGENTS.md`](AGENTS.md) | Persistent project context for IBM Bob |
+| Document                                                                   | Contents                                                                  |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [`docs/architecture.md`](docs/architecture.md)                             | System design, control flow, data model, technology rationale             |
+| [`docs/WORKFLOW.md`](docs/WORKFLOW.md)                                     | The analysis pipeline and what each module checks                         |
+| [`docs/DEMO.md`](docs/DEMO.md)                                             | Step-by-step demo script with talking points                              |
+| [`docs/devflow-plan.md`](docs/devflow-plan.md)                             | Bob plan-mode plan, sub-task status, and validation evidence              |
+| [`docs/qa.md`](docs/qa.md)                                                 | QA findings, verification sign-off, and before/after measurements         |
+| [`docs/sample-project-issues.md`](docs/sample-project-issues.md)           | The 21 seeded issues in the analysis target, mapped to DevFlow's findings |
+| [`bob_sessions/README.md`](bob_sessions/README.md)                         | Bob session screenshots, indexed per member                               |
+| [`bob_sessions/evidence-inventory.md`](bob_sessions/evidence-inventory.md) | Every Bob session performed, cross-referenced to sub-tasks and commits    |
+| [`docs/GOOD_FIRST_ISSUES.md`](docs/GOOD_FIRST_ISSUES.md)                   | Grounded starter issues for new contributors                              |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md)                                       | Branching, commit and PR conventions                                      |
+| [`CHANGELOG.md`](CHANGELOG.md)                                             | Release history                                                           |
+| [`AGENTS.md`](AGENTS.md)                                                   | Persistent project context for IBM Bob                                    |
+
+## Social preview
+
+GitHub repository social previews cannot be set through the API. Upload
+[`docs/social-preview.png`](docs/social-preview.png) (1280×640) manually in the
+repository's **Settings → General → Social preview**.
 
 ## License
 
